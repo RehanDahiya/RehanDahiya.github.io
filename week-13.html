@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 13 — Rehan Dahiya</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="index.html">&larr; All reflections</a>
+
+  <header class="site">
+    <p class="meta">Week 13 &middot; November 22, 2026</p>
+    <h1>Real Voices Are Harder</h1>
+  </header>
+
+  <h2>Key Learning Moments</h2>
+
+  <p>This week the goal was to get the core of Saathi actually working, not just planned. Now it does the main thing on my Mac. Saathi starts the call, asks the four daily questions out loud in Hindi, listens to the answers, turns them into text with Whisper, and writes the note the family gets. It flags a bad day and quotes the parent's own words, and a missed call gets its own calm message.</p>
+
+  <p>The biggest lesson came when I tested it with my own voice. All my test calls used a computer voice, and those worked every time. The first time I answered for real, it garbled my short answers, and the note didn't say anything about sleep, breakfast, or medicine. On the second try I waited a beat after each question and spoke in full sentences, and it got everything right. Test data is a lot cleaner than a real person, and an older parent on a phone line will be even harder.</p>
+
+  <h2>Personal Connections</h2>
+
+  <p>I showed the demo to my mom again, since she's exactly the person who would get these notes about her own mom. She said it was all good and perfect, but she wants it to talk more and hold a real conversation instead of just asking four questions. She also said the character on the screen looks like a fruit. Both are fair, and the first one is the same thing I've been worried about from the start. If it feels like a robot reading a form, a parent isn't going to stay on the line.</p>
+
+  <h2>Challenges and Growth</h2>
+
+  <p>The first version also just felt bad to use. It waited eight seconds after every question even when I was done talking, and the voice was harsh. I switched to a smoother Hindi voice, made it stop listening as soon as the person stops talking, and replaced the screen full of text with a small character that glows when she talks. The harder question is how much conversation to add. A real back-and-forth needs a paid AI model, and the note still has to stay honest about what the parent actually said. So the next small step is one follow-up question when an answer sounds off, like asking about the cold, not a full chatbot. The biggest risk is still the same as last week: getting this on a real phone line that can reach a number in India.</p>
+
+  <h2>AI Tool Documentation</h2>
+
+  <p>I talked this reflection out with voice to text and used Claude to organize it into sections. The transcription turned "my Mac" into "Mamak" and "zukham" into "the calm," so I fixed those before publishing.</p>
+
+  <div class="ailog">
+    <h3>AI Tool Log</h3>
+    <dl>
+      <dt>Tools used</dt><dd>Voice-to-text transcription, Claude (organizing spoken notes into sections)</dd>
+      <dt>What it got wrong</dt><dd>Transcription mangled terms ("Mamak" for my Mac, "the calm" for zukham).</dd>
+      <dt>What I changed</dt><dd>Corrected the terms before publishing.</dd>
+    </dl>
+  </div>
+
+  <footer class="site">
+    <a href="index.html">&larr; All reflections</a>
+  </footer>
+
+</div>
+</body>
+</html>
