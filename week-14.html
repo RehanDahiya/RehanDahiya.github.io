@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 14 — Rehan Dahiya</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="index.html">&larr; All reflections</a>
+
+  <header class="site">
+    <p class="meta">Week 14 &middot; December 6, 2026</p>
+    <h1>Fifteen Out of Twenty</h1>
+  </header>
+
+  <h2>Key Learning Moments</h2>
+
+  <p>This was the feature freeze week. No new features, just finish what's there, fix it, and test it. So I finally ran the test I promised back in Week 10: twenty test calls through the real app, and it had to pass at least sixteen. The first run passed fifteen. I was sure the speech AI would be the problem, but it heard every call almost perfectly. The failures were all in my own rules. One spelling of "ate" wasn't on the list, "took the pill too" didn't count as taking it, and the worst one: a note said he slept well when he had said he didn't. That is exactly the kind of note that breaks a family's trust.</p>
+
+  <p>After fixing those three bugs it passed all twenty. Then I tried ten brand-new calls it had never seen, and it got eight. That taught me more than the twenty out of twenty did. If you fix things using the same test, of course it passes. The new calls are what show you how it does in real life.</p>
+
+  <h2>Personal Connections</h2>
+
+  <p>Last week my mom said the character looked like a fruit, so I redrew it as a small companion bot that glows when it talks and shows rings when it listens. I also turned Saathi into a real Mac app with its own icon, because before this it only ran from a Terminal script, and nobody's parent or friend is going to do that. Building it so someone else can just double-click it made it feel like a product instead of a project. A friend tried it this week too, and he said almost the same thing my mom did: it should feel like a companion that actually talks with the parent, not just a health check. When two people say the same thing, I take it seriously.</p>
+
+  <h2>Challenges and Growth</h2>
+
+  <p>The hardest part was not adding things. I had planned a follow-up question for when an answer sounds off, and my mom wants it to hold a real conversation, but both are new features, so they went into "future versions." The biggest gap is still the same: it runs on my Mac, not a real phone line. I wrote that down as a known issue instead of hiding it, because honest limits are more useful than a demo that only works on the good days.</p>
+
+  <h2>AI Tool Documentation</h2>
+
+  <p>I talked this reflection out with voice to text and used Claude to organize it into sections. The transcription turned "Saathi" into "Sati" and "incognito" into "ignite and going into," so I fixed those before publishing.</p>
+
+  <div class="ailog">
+    <h3>AI Tool Log</h3>
+    <dl>
+      <dt>Tools used</dt><dd>Voice-to-text transcription, Claude (organizing spoken notes into sections)</dd>
+      <dt>What it got wrong</dt><dd>Transcription mangled terms ("Sati" for Saathi, "ignite and going into" for incognito).</dd>
+      <dt>What I changed</dt><dd>Corrected the terms before publishing.</dd>
+    </dl>
+  </div>
+
+  <footer class="site">
+    <a href="index.html">&larr; All reflections</a>
+  </footer>
+
+</div>
+</body>
+</html>
