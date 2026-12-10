@@ -1,0 +1,17 @@
+{
+ "questions": [
+  "Hello! I'm Saathi, an AI assistant. How did you sleep last night?",
+  "What did you have for breakfast?",
+  "Did you take your morning medicine?",
+  "And how are you feeling today?",
+  "Thank you! Take care of yourself."
+ ],
+ "papa": {
+  "day1": "Yes, I slept well last night. I had parathas for breakfast, then I went to the gurudwara. I took my blood pressure pill. The weather is lovely today, so I'll go to the park in the evening. You take care.",
+  "day4": "Yes, yes, just a small cold, that's all. The pill, maybe I took it. You do your work."
+ },
+ "history": {
+  "day2": "Yes, I slept fine. I had porridge for breakfast. I took my morning pill, and I'll remember the evening one too. Today we talked about getting ready for Gurpreet's wedding. Wheat prices have gone up too.",
+  "day3": "All good, son. I slept well last night, and had tea and a paratha in the morning. I took my morning pill. My knee hurt a little, but it's fine now. I'll go to the market in the afternoon."
+ }
+}

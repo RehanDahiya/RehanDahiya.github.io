@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#CFE3EE;
+  --sky-low:#E6F0F2;
+  --hill-far:#B5D19B;
+  --hill-near:#93BA78;
+  --marigold:#F2B33D;
+  --marigold-deep:#E39A22;
+  --leaf:#6FA650;
+  --ink:#27324A;
+  --ink-soft:#56627A;
+  --listen:#4E9E96;
+  --flag:#F08A3C;
+  --paper:#FFFFFF;
+  --chat-bg:#ECE5DA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Baloo 2", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,var(--sky) 0%,var(--sky-low) 62%);
+  overflow:hidden;
+}
+.scene{position:relative;height:100vh;display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center;padding:32px 64px 0}
+.hills{position:absolute;left:0;right:0;bottom:0;height:30vh;z-index:0;pointer-events:none}
+.hills svg{width:100%;height:100%;display:block}
+
+/* ---------- the character ---------- */
+.stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:-4vh}
+.buddy-wrap{position:relative;width:300px;height:320px;display:grid;place-items:center}
+.halo{position:absolute;inset:-40px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,214,120,.95) 0%, rgba(255,200,90,.45) 38%, rgba(255,200,90,0) 68%);
+  opacity:0;transform:scale(.85);transition:opacity .35s ease, transform .35s ease}
+.ripple{position:absolute;width:260px;height:260px;border-radius:50%;border:3px solid var(--listen);opacity:0;top:50%;left:50%;margin:-118px 0 0 -130px}
+#buddy{position:relative;width:260px;height:284px;overflow:visible;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.antenna{transform-origin:110px 50px;animation:sway 5s ease-in-out infinite}
+.tip,.chest{transition:fill .3s}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.eyes-open{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.mouth{transform-box:fill-box;transform-origin:center}
+.eyes-happy,.eyes-sleepy,.brows,.think-dots{opacity:0;transition:opacity .25s}
+
+/* speaking: glow + moving mouth */
+.is-speaking .halo{opacity:1;animation:glow 1.1s ease-in-out infinite}
+@keyframes glow{0%,100%{transform:scale(.95)}50%{transform:scale(1.07)}}
+.is-speaking .mouth{animation:talk .26s ease-in-out infinite alternate}
+.is-speaking .tip,.is-speaking .chest{animation:pulse .55s ease-in-out infinite alternate}
+@keyframes pulse{from{fill:#F2B33D}to{fill:#FFE29A}}
+@keyframes talk{from{transform:scaleY(.6) scaleX(.95)}to{transform:scaleY(2.9) scaleX(1.1)}}
+
+/* listening: teal ripples, little round mouth */
+.is-listening .ripple{animation:ripple 2.2s ease-out infinite}
+.is-listening .ripple:nth-child(2){animation-delay:.73s}
+.is-listening .ripple:nth-child(3){animation-delay:1.46s}
+@keyframes ripple{from{transform:scale(.85);opacity:.6}to{transform:scale(1.45);opacity:0}}
+.is-listening .mouth{transform:scaleY(1.8) scaleX(.6)}
+.is-listening .tip,.is-listening .chest{fill:var(--listen)}
+
+/* thinking: dots above head */
+.is-thinking .think-dots{opacity:1}
+.think-dots circle{animation:dot 1.2s ease-in-out infinite}
+.think-dots circle:nth-child(2){animation-delay:.2s}
+.think-dots circle:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(-8px);opacity:1}}
+
+/* happy: closed smiling eyes */
+.is-happy .eyes-open,.is-sleepy .eyes-open{opacity:0}
+.is-happy .eyes-happy{opacity:1}
+.is-happy .halo{opacity:.55}
+/* concerned: brows */
+.is-concerned .brows{opacity:1}
+/* sleepy: missed call */
+.is-sleepy .eyes-sleepy{opacity:1}
+.is-sleepy #buddy{filter:saturate(.45) brightness(.98)}
+.is-sleepy .antenna{animation:none;transform:rotate(12deg)}
+.is-sleepy .tip,.is-sleepy .chest{fill:#9AA0A8}
+
+.status{max-width:440px;min-height:2.2em;font-size:22px;font-weight:500;color:var(--ink-soft);text-align:center;line-height:1.3}
+.status.err{color:#B2452B}
+.start{margin-top:10px;font:600 22px/1 "Baloo 2",system-ui,sans-serif;color:var(--ink);
+  background:var(--marigold);border:0;border-radius:999px;padding:18px 40px 16px;cursor:pointer;
+  box-shadow:0 6px 0 var(--marigold-deep);transition:transform .08s, box-shadow .08s, opacity .2s}
+.start:hover{background:#F6BD4F}
+.start:active{transform:translateY(4px);box-shadow:0 2px 0 var(--marigold-deep)}
+.start:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 6px 0 var(--marigold-deep)}
+.start:focus-visible,.mini:focus-visible,.copy:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ---------- the family's phone ---------- */
+.side{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+.phone{width:340px;height:min(600px,72vh);background:#1D2230;border-radius:44px;padding:12px;box-shadow:0 24px 48px rgba(39,50,74,.25)}
+.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--chat-bg);display:flex;flex-direction:column}
+.chat-head{background:#1F6E5B;color:#fff;display:flex;align-items:center;gap:10px;padding:30px 16px 12px}
+.chat-head svg{width:38px;height:38px;flex:none;background:#E7F3EF;border-radius:50%;padding:4px}
+.chat-head b{display:block;font-weight:600;font-size:18px;line-height:1.1}
+.chat-head small{font-size:13px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.empty{margin:auto;text-align:center;color:var(--ink-soft);font-size:15px;max-width:220px;line-height:1.35}
+.msg{align-self:flex-start;max-width:92%;background:var(--paper);border-radius:4px 16px 16px 16px;padding:9px 12px 6px;
+  font-size:15.5px;line-height:1.38;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg.flag{border-left:4px solid var(--flag)}
+.msg.missed{background:#F1F2F3;color:#4A505A}
+.msg .meta{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;font-size:12px;color:#8A8F98}
+.msg.new{animation:arrive .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes arrive{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.copy{font:600 12px "Baloo 2",system-ui,sans-serif;color:#1F6E5B;background:#E3F1EC;border:0;border-radius:999px;padding:3px 10px 2px;cursor:pointer}
+.caption{font-size:16px;color:var(--ink-soft)}
+
+/* quiet test controls */
+.tests{position:absolute;z-index:2;left:24px;bottom:14px;display:flex;gap:6px;align-items:center;font-size:13px;color:#3E5A33}
+.mini{font:500 13px "Baloo 2",system-ui,sans-serif;color:#2F4A26;background:rgba(255,255,255,.55);border:0;border-radius:999px;padding:4px 12px 3px;cursor:pointer}
+.mini:hover{background:rgba(255,255,255,.85)}
+.mini:disabled{opacity:.4;cursor:default}
+
+@media (max-width:860px){
+  body{overflow:auto}
+  .scene{grid-template-columns:1fr;height:auto;min-height:100vh;padding:24px 16px 120px;gap:24px}
+  .buddy-wrap{width:220px;height:240px}
+  #buddy{width:190px;height:208px}
+  .phone{width:min(340px,100%);height:520px}
+  .tests{position:relative;left:auto;bottom:auto;justify-content:center;flex-wrap:wrap;padding:0 16px 24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .is-speaking .halo{opacity:1}
+}
+
+/* ---------- web demo extras ---------- */
+.topbar{position:absolute;z-index:3;top:14px;left:24px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}
+.topbar > *{pointer-events:auto}
+.lang{display:inline-flex;background:rgba(255,255,255,.65);border-radius:999px;padding:3px;gap:2px}
+.lang button{font:600 14px "Baloo 2",system-ui,sans-serif;color:var(--ink-soft);background:transparent;border:0;border-radius:999px;padding:5px 14px 3px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang button:disabled{cursor:default;opacity:.6}
+.help{max-width:300px;background:rgba(255,255,255,.82);border-radius:16px;padding:8px 14px;font-size:14px;line-height:1.35;color:var(--ink)}
+.help summary{cursor:pointer;font-weight:600}
+.help ol{margin:6px 0 4px 18px}
+.help small{color:var(--ink-soft);display:block;margin-top:4px}
+.heard{font-size:14px;color:var(--ink-soft);max-width:440px;text-align:left}
+.heard summary{cursor:pointer;text-align:center;list-style:none}
+.heard summary::-webkit-details-marker{display:none}
+.heard ol{margin:6px 0 0 20px}
+.lang button:focus-visible,.help summary:focus-visible,.heard summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (max-width:860px){.topbar{position:relative;top:auto;left:auto;right:auto;flex-direction:column;align-items:center;padding:12px 16px 0}.stage{margin-top:0}}
+</style>
+</head>
+<body>
+<main class="scene">
+  <div class="topbar">
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langHi" aria-pressed="true">हिंदी</button>
+      <button id="langEn" aria-pressed="false">English (tester mode)</button>
+    </div>
+    <details class="help" id="help" open>
+      <summary>How to try it</summary>
+      <ol>
+        <li>Press <b>Start today's call</b> and allow the microphone.</li>
+        <li>Saathi asks 4 questions out loud. Answer each one after she stops.</li>
+        <li>The note lands on the phone on the right.</li>
+        <li>No mic? Use the <b>Test days</b> buttons at the bottom.</li>
+      </ol>
+      <small>Web demo of the Saathi MVP. Live call needs Chrome or Edge on a computer. Test data only, nothing is saved.</small>
+    </details>
+  </div>
+  <section class="stage is-idle" id="stage" aria-live="polite">
+    <p class="caption">Papa's call</p>
+    <div class="buddy-wrap">
+      <div class="halo"></div>
+      <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+      <svg id="buddy" viewBox="0 0 220 240" role="img" aria-label="Saathi">
+        <defs>
+          <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#E9E3D8"/>
+          </linearGradient>
+          <radialGradient id="screenFill" cx="50%" cy="35%" r="75%">
+            <stop offset="0" stop-color="#2E3650"/><stop offset="1" stop-color="#1B2033"/>
+          </radialGradient>
+        </defs>
+        <g class="think-dots" fill="#56627A">
+          <circle cx="160" cy="26" r="6"/><circle cx="180" cy="18" r="6"/><circle cx="200" cy="10" r="6"/>
+        </g>
+        <g class="antenna">
+          <line x1="110" y1="50" x2="110" y2="26" stroke="#C9C1B3" stroke-width="5" stroke-linecap="round"/>
+          <circle class="tip" cx="110" cy="20" r="8" fill="#F2B33D"/>
+        </g>
+        <rect x="98" y="168" width="24" height="16" rx="5" fill="#D6CFC2"/>
+        <rect x="68" y="178" width="84" height="50" rx="25" fill="url(#shell)"/>
+        <circle class="chest" cx="110" cy="203" r="7" fill="#F2B33D"/>
+        <rect x="16" y="94" width="22" height="44" rx="11" fill="#F2B33D"/>
+        <rect x="182" y="94" width="22" height="44" rx="11" fill="#F2B33D"/>
+        <rect x="30" y="46" width="160" height="128" rx="46" fill="url(#shell)"/>
+        <rect x="48" y="66" width="124" height="90" rx="32" fill="url(#screenFill)"/>
+        <ellipse cx="74" cy="132" rx="9" ry="5" fill="#FF8C7A" opacity=".45"/>
+        <ellipse cx="146" cy="132" rx="9" ry="5" fill="#FF8C7A" opacity=".45"/>
+        <g class="eyes-open" fill="#FFCB5C">
+          <rect x="78" y="94" width="18" height="26" rx="9"/><rect x="124" y="94" width="18" height="26" rx="9"/>
+          <circle cx="91" cy="100" r="3" fill="#FFF6DC"/><circle cx="137" cy="100" r="3" fill="#FFF6DC"/>
+        </g>
+        <g class="eyes-happy" stroke="#FFCB5C" stroke-width="5.5" fill="none" stroke-linecap="round">
+          <path d="M77 112 Q87 98 97 112"/><path d="M123 112 Q133 98 143 112"/>
+        </g>
+        <g class="eyes-sleepy" stroke="#FFCB5C" stroke-width="5" fill="none" stroke-linecap="round">
+          <path d="M78 108 Q87 114 96 108"/><path d="M124 108 Q133 114 142 108"/>
+        </g>
+        <g class="brows" stroke="#FFCB5C" stroke-width="4.5" fill="none" stroke-linecap="round">
+          <path d="M76 90 Q86 83 97 82"/><path d="M144 90 Q134 83 123 82"/>
+        </g>
+        <ellipse class="mouth" cx="110" cy="138" rx="10" ry="3.5" fill="#FFCB5C"/>
+      </svg>
+    </div>
+    <p class="status" id="status">Ready for today's call.</p>
+    <button class="start" id="startBtn">Start today's call</button>
+    <details class="heard" id="heardBox" hidden><summary>What Saathi heard</summary><ol id="heardList"></ol></details>
+  </section>
+
+  <aside class="side">
+    <div class="phone">
+      <div class="screen">
+        <div class="chat-head">
+          <svg viewBox="20 30 180 160" aria-hidden="true"><rect x="16" y="94" width="22" height="44" rx="11" fill="#F2B33D"/><rect x="182" y="94" width="22" height="44" rx="11" fill="#F2B33D"/><rect x="30" y="46" width="160" height="128" rx="46" fill="#FBF8F2"/><rect x="48" y="66" width="124" height="90" rx="32" fill="#232A40"/><rect x="78" y="94" width="18" height="26" rx="9" fill="#FFCB5C"/><rect x="124" y="94" width="18" height="26" rx="9" fill="#FFCB5C"/></svg>
+          <div><b>Saathi</b><small>Papa's morning updates</small></div>
+        </div>
+        <div class="chat" id="chat"><p class="empty">Papa's first morning note will show up here.</p></div>
+      </div>
+    </div>
+    <p class="caption">Your phone in the US</p>
+  </aside>
+
+  <div class="hills" aria-hidden="true">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <path d="M0 150 C220 70 420 90 640 140 C860 190 1080 80 1440 120 L1440 300 L0 300Z" fill="var(--hill-far)"/>
+      <path d="M0 220 C260 160 520 200 760 220 C1000 240 1200 170 1440 200 L1440 300 L0 300Z" fill="var(--hill-near)"/>
+    </svg>
+  </div>
+
+  <nav class="tests" aria-label="Test calls">
+    <span>Test days:</span>
+    <button class="mini" data-day="day1">Normal day</button>
+    <button class="mini" data-day="day4">Small cold</button>
+    <button class="mini" data-day="day5">Missed call</button>
+    <button class="mini" id="resetBtn">Reset</button>
+  </nav>
+</main>
+
+<script src="rules.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const stage = $('stage'), statusEl = $('status'), startBtn = $('startBtn'), resetBtn = $('resetBtn'), chatEl = $('chat');
+const dayBtns = Array.from(document.querySelectorAll('.mini[data-day]'));
+const langHi = $('langHi'), langEn = $('langEn'), heardBox = $('heardBox'), heardList = $('heardList');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const LISTEN_MAX_MS = 12000;
+const state = { step: 'idle', mode: null, running: false, flag: null, error: null, chat: [], heard: [] };
+let lang = 'hi', data = null, shown = 0;
+const times = new Map();
+try { const saved = localStorage.getItem('saathi-lang'); if (saved === 'en' || saved === 'hi') lang = saved; } catch (e) {}
+if (/[?&]lang=en/.test(location.search)) lang = 'en';
+
+async function loadData() {
+  const [hi, en] = await Promise.all([fetch('test/hi/whisper_transcripts.json').then(r => r.json()), fetch('test/en/texts.json').then(r => r.json())]);
+  const w = SaathiRules.wordCount;
+  data = {
+    hi: { history: [33, 36, 29], days: { day1: { audio: 'test/hi/day1.m4a', text: hi.day1 }, day4: { audio: 'test/hi/day4.m4a', text: hi.day4 } } },
+    en: { history: [w(en.papa.day1), w(en.history.day2), w(en.history.day3)],
+          days: { day1: { audio: 'test/en/day1.mp3', text: en.papa.day1 }, day4: { audio: 'test/en/day4.mp3', text: en.papa.day4 } } },
+  };
+}
+
+function mood(s) {
+  const r = !!s.running;
+  if (r && s.step === 'playing') return s.mode === 'demo' ? ['is-listening', "Listening to Papa's test call…"] : ['is-speaking', 'Saathi is talking…'];
+  if (r && s.step === 'listening') return ['is-listening', 'Saathi is listening…'];
+  if (r && s.step === 'writing') return ['is-thinking', 'Writing a note for the family…'];
+  if (r) return ['is-thinking', 'One moment…'];
+  if (s.step === 'done') return s.flag ? ['is-concerned', 'Heads-up sent to the family.'] : ['is-happy', 'Note sent to the family.'];
+  if (s.step === 'missed') return ['is-sleepy', "Papa didn't pick up. The family knows."];
+  if (s.step === 'error') return ['is-idle', s.error];
+  if (!SR) return ['is-idle', 'The live call needs Chrome or Edge on a computer. The test days below work here.'];
+  return ['is-idle', "Ready for today's call."];
+}
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function timeFor(i) { if (!times.has(i)) times.set(i, new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); return times.get(i); }
+
+function render() {
+  const s = state, [cls, text] = mood(s);
+  stage.className = 'stage ' + cls;
+  statusEl.textContent = text;
+  statusEl.classList.toggle('err', s.step === 'error');
+  startBtn.disabled = s.running || !SR || !data;
+  dayBtns.forEach(b => b.disabled = s.running || !data);
+  resetBtn.disabled = s.running;
+  [langHi, langEn].forEach(b => b.disabled = s.running);
+  langHi.setAttribute('aria-pressed', String(lang === 'hi'));
+  langEn.setAttribute('aria-pressed', String(lang === 'en'));
+  heardBox.hidden = !s.heard.length;
+  heardList.innerHTML = s.heard.map(h => `<li>${h ? esc(h) : '<i>(nothing heard)</i>'}</li>`).join('');
+  const chat = s.chat;
+  if (!chat.length) { chatEl.innerHTML = "<p class=\"empty\">Papa's first morning note will show up here.</p>"; shown = 0; return; }
+  if (chat.length === shown) return;
+  chatEl.innerHTML = chat.map((m, i) => {
+    const c = 'msg' + (m.flag ? ' flag' : '') + (m.missed ? ' missed' : '') + (i >= shown ? ' new' : '');
+    const copy = i === chat.length - 1 ? `<button class="copy" data-i="${i}">Copy for WhatsApp</button>` : '';
+    return `<div class="${c}">${esc(m.note)}<div class="meta">${copy}<span>${timeFor(i)}</span></div></div>`;
+  }).join('');
+  shown = chat.length;
+  chatEl.scrollTop = chatEl.scrollHeight;
+  chatEl.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+    const done = () => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy for WhatsApp', 1500); };
+    try { navigator.clipboard.writeText(chat[+b.dataset.i].note).then(done, done); } catch (e) { done(); }
+  }));
+}
+const set = patch => { Object.assign(state, patch); render(); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function play(src) {  // never hangs: if the browser stalls playback, move on after the clip's length
+  return new Promise(resolve => {
+    const a = new Audio(src);
+    let done = false, timer = setTimeout(fin, 20000);
+    function fin() { if (done) return; done = true; clearTimeout(timer); resolve(); }
+    a.onended = a.onerror = fin;
+    a.onloadedmetadata = () => { clearTimeout(timer); timer = setTimeout(fin, (isFinite(a.duration) ? a.duration * 1000 : 15000) + 2500); };
+    a.play().catch(fin);
+  });
+}
+
+function listen() {  // one answer: the browser stops by itself when the person stops talking
+  return new Promise((resolve, reject) => {
+    const rec = new SR();
+    rec.lang = lang === 'hi' ? 'hi-IN' : 'en-US';
+    rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+    let text = '', settled = false;
+    const finish = err => { if (settled) return; settled = true; clearTimeout(timer); err ? reject(err) : resolve(text.trim()); };
+    rec.onresult = e => { for (const r of e.results) if (r.isFinal) text += ' ' + r[0].transcript; };
+    rec.onerror = e => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;  // silence: just an empty answer
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture')
+        finish(new Error("Saathi can't use the microphone. Allow it in the browser (the icon in the address bar), then press Start."));
+      else if (e.error === 'network') finish(new Error("The browser's speech service didn't answer. Check the internet and press Start again."));
+    };
+    rec.onend = () => finish();
+    const timer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, LISTEN_MAX_MS);
+    try { rec.start(); } catch (e) { finish(new Error("The microphone couldn't start. Press Start again.")); }
+  });
+}
+
+async function liveCall() {
+  if (state.running) return;
+  set({ running: true, mode: 'live', step: 'idle', flag: null, error: null, heard: [] });
+  const answers = [];
+  try {
+    for (let i = 0; i < 5; i++) {
+      set({ step: 'playing' });
+      await play(`voice/${lang}/q${i}.mp3`);
+      if (i === 4) break;
+      set({ step: 'listening' });
+      answers.push(await listen());
+      set({ heard: answers.slice() });
+    }
+    set({ step: 'writing' });
+    await wait(700);
+    const d = data[lang], r = SaathiRules.noteForLiveCall(answers, d.history, lang);
+    state.chat.push({ note: r.note, flag: r.ev.flagged });
+    set({ step: 'done', flag: r.ev.flagged, running: false });
+  } catch (err) {
+    set({ step: 'error', error: err.message, running: false });
+  }
+}
+
+async function testDay(day) {
+  if (state.running) return;
+  if (day === 'day5') {
+    state.chat.push({ note: SaathiRules.MISSED_NOTE, flag: false, missed: true });
+    return set({ step: 'missed', mode: 'demo', flag: false, heard: [] });
+  }
+  const d = data[lang], t = d.days[day];
+  set({ running: true, mode: 'demo', step: 'playing', flag: null, error: null, heard: [] });
+  await play(t.audio);
+  set({ step: 'writing' });
+  await wait(700);
+  const ev = SaathiRules.evaluateCall(t.text, d.history, lang);
+  state.chat.push({ note: SaathiRules.buildNote(t.text, ev), flag: ev.flagged });
+  set({ step: 'done', flag: ev.flagged, running: false, heard: [] });
+}
+
+function setLang(l) {
+  if (state.running) return;
+  lang = l;
+  try { localStorage.setItem('saathi-lang', l); } catch (e) {}
+  document.documentElement.lang = l === 'hi' ? 'hi' : 'en';
+  render();
+}
+
+startBtn.addEventListener('click', liveCall);
+dayBtns.forEach(b => b.addEventListener('click', () => testDay(b.dataset.day)));
+resetBtn.addEventListener('click', () => { times.clear(); shown = 0; state.chat = []; set({ step: 'idle', flag: null, error: null, heard: [] }); });
+langHi.addEventListener('click', () => setLang('hi'));
+langEn.addEventListener('click', () => setLang('en'));
+render();
+loadData().then(render, () => set({ step: 'error', error: "Saathi's files didn't load. Refresh the page." }));
+</script>
+</body>
+</html>
